@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { reduceForRender } from "../frontend/src/pages/ChartReduce.ts";
+import { pointsPerSeries, reduceForRender } from "../frontend/src/pages/ChartReduce.ts";
 
 const steps = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -29,4 +29,13 @@ test("a zoomed view keeps full detail of the visible range plus one point past e
   assert.equal(out.x[0], 9999);
   assert.equal(out.x.at(-1), 12001);
   assert.equal(out.x.length, 2003);
+});
+
+test("twenty long series together stay within the 50,000-point request limit", () => {
+  const x = steps(20606);
+  const y = x.map((s) => 1 / s);
+  const limit = pointsPerSeries(20);
+  const total = Array.from({ length: 20 }, () => reduceForRender(x, y, undefined, limit).x.length).reduce((a, b) => a + b, 0);
+  assert.ok(total <= 50000, `${total} points`);
+  assert.equal(pointsPerSeries(1), 4000);
 });

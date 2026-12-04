@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { request } from "../provider";
-import { reduceForRender } from "./ChartReduce";
+import { pointsPerSeries, reduceForRender } from "./ChartReduce";
 import { fmt, type Point } from "./RunData";
 
 export const palette = [
@@ -261,7 +261,7 @@ export function RunChart({
     series: traces.map(({ name, color, x, y, alpha, kind }) => ({
       name,
       color,
-      ...reduceForRender(x, y, viewport.xlim),
+      ...reduceForRender(x, y, viewport.xlim, pointsPerSeries(traces.length)),
       alpha,
       kind,
     })),

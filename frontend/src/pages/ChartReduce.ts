@@ -1,8 +1,15 @@
-// The render endpoint accepts at most 20,000 points per series (ChartSeries in metric_charts.py), and a chart is
-// at most 1,600 px wide. Runs that log every step pass that limit, so each series is reduced before it is sent:
-// the visible x range is kept, then every bucket of consecutive points keeps its lowest and highest value, so spikes
-// stay visible. The hover readout still uses the full series held by the page.
+// The render endpoint accepts at most 20,000 points per series and 50,000 per request (ChartSeries and ChartInput in
+// metric_charts.py), and a chart is at most 1,600 px wide. Runs that log every step pass those limits, so each series
+// is reduced before it is sent: the visible x range is kept, then every bucket of consecutive points keeps its lowest
+// and highest value, so spikes stay visible. The hover readout still uses the full series held by the page.
+// x must increase (true for the step, tokens and elapsed axes).
 export const RENDER_POINTS = 4000;
+const REQUEST_POINTS = 50_000;
+
+/** Points per series so that `count` series stay within the request limit (each may exceed it by 2 for its ends). */
+export function pointsPerSeries(count: number): number {
+  return Math.max(4, Math.min(RENDER_POINTS, Math.floor(REQUEST_POINTS / Math.max(1, count)) - 2));
+}
 
 type Bounds = [number, number];
 
